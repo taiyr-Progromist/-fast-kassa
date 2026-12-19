@@ -48,7 +48,7 @@ if DATABASE_URL:
         with connect() as c:
             c.executescript(schema)
 else:
-    DB_PATH = os.getenv("DATABASE_PATH", "data/fastkassa.sqlite3")
+    DB_PATH = os.getenv("DATABASE_PATH", "/tmp/fastkassa.sqlite3")
     Path(DB_PATH).parent.mkdir(parents=True, exist_ok=True)
     def connect():
         con = sqlite3.connect(DB_PATH)
