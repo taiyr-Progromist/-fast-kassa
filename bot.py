@@ -372,12 +372,34 @@ async def post_init(app):
     log.info("FastKassa initialized")
 
 def main():
-    if not TOKEN: raise RuntimeError("Заполни BOT_TOKEN в Environment")
-    app=Application.builder().token(TOKEN).post_init(post_init).build()
-    app.add_handler(CommandHandler("start",start))
-    app.add_handler(MessageHandler(filters.PHOTO,photo))
-    app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND,handle))
-    app.run_polling()
+    import asyncio
+
+    if not TOKEN:
+        raise RuntimeError("Заполни BOT_TOKEN в Environment")
+
+    async def run_bot():
+        app = Application.builder().token(TOKEN).post_init(post_init).build()
+
+        app.add_handler(CommandHandler("start", start))
+        app.add_handler(MessageHandler(filters.PHOTO, photo))
+        app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle))
+
+        await app.initialize()
+        await app.start()
+        await app.updater.start_polling()
+
+        try:
+            await asyncio.Event().wait()
+        finally:
+            await app.updater.stop()
+            await app.stop()
+            await app.shutdown()
+
+    asyncio.run(run_bot())
+
+
+if __name__ == "__main__":
+    main()
 
 if __name__ == "__main__":
     import asyncio
