@@ -1234,3 +1234,9 @@ def main():
 
 если __name__ == "__main__":
     main()
+async def error_handler(update, context):
+    import logging
+    logging.exception(
+        "Ошибка при обработке Telegram update:",
+        exc_info=context.error
+    )
